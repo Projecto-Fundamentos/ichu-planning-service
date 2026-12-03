@@ -1,0 +1,29 @@
+services:
+  database:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: planning
+      POSTGRES_DB: planning
+      POSTGRES_PASSWORD: ${PLANNING_DB_PASSWORD:?Set PLANNING_DB_PASSWORD locally}
+    volumes:
+      - planning-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U planning -d planning"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  planning:
+    build: .
+    ports:
+      - "127.0.0.1:5085:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Planning: Host=database;Database=planning;Username=planning;Password=${PLANNING_DB_PASSWORD}
+      Services__Iam__BaseUrl: https://ichu-web-service.onrender.com/
+      Services__Cattle__BaseUrl: https://ichu-web-service.onrender.com/
+      Services__Monitoring__BaseUrl: https://ichu-web-service.onrender.com/
+    depends_on:
+      database:
+        condition: service_healthy
+volumes:
+  planning-data:
