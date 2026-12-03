@@ -1,0 +1,11 @@
+bin/
+obj/
+/packages/
+riderModule.iml
+/_ReSharper.Caches/
+.env
+.env.*
+!.env.example
+TestResults/
+validation/
+*.zip
