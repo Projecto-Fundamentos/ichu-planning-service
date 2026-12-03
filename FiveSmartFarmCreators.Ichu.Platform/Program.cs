@@ -8,6 +8,7 @@ using FiveSmartFarmCreators.Ichu.Platform.Shared.Infrastructure.Pipeline.Middlew
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using FiveSmartFarmCreators.Ichu.Platform.Planning.Infrastructure.Persistence.EntityFrameworkCore.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers().AddJsonOptions(options =>
@@ -91,7 +92,7 @@ var app = builder.Build();
 if (!app.Configuration.GetValue<bool>("Database:SkipMigrations"))
 {
     using var scope = app.Services.CreateScope();
-    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+    await PlanningDatabaseStartup.MigrateAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>());
 }
 
 app.UseExceptionHandler();
